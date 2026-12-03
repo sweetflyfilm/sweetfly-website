@@ -27,7 +27,7 @@ window.addEventListener('click', function (e) {
 async function loadGlobals() {
   const [navData, footerData] = await Promise.all([
     fetch('/nav.html?v=20261108-discovery').then(r => r.text()),
-    fetch('/footer.html?v=20261113-email').then(r => r.text())
+    fetch('/footer.html?v=20261203-sharegrid').then(r => r.text())
   ]);
   
   const navPlaceholder = document.getElementById('nav-placeholder');
