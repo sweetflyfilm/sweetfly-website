@@ -105,6 +105,37 @@
   #sf-embed .sf-board-filter button { font: inherit; font-size: .85rem; color: #b8b8b8; background: none; border: 1px solid #27272a; border-radius: 999px; padding: .45rem 1rem; min-height: 40px; cursor: pointer; }
   #sf-embed .sf-board-filter button[aria-pressed="true"] { color: #fff; border-color: var(--gold); }
   #sf-embed .sf-board-filter button[hidden], #sf-embed .sf-pg-card[hidden] { display: none; }
+  /* Festivals & Comps (Grant 2026-12-02): festivals and screenplay competitions taking entries
+     now, from the OS's two-week date check. Their cards carry a gold top edge and a deadline
+     block so they never read as board posts. Heavyweight = on 2+ of our lists; Local = Colorado. */
+  #sf-embed .sf-fest-section { margin-bottom: 3rem; }
+  #sf-embed .sf-fest-intro { font-size: .9rem; line-height: 1.5; color: #b8b8b8; margin: -.25rem 0 1rem; max-width: 640px; }
+  #sf-embed .sf-fest-card { min-width: 0; background: var(--bg-panel); border: 1px solid rgba(212,175,55,.35); border-top: 3px solid var(--gold); border-radius: 2px; display: flex; flex-direction: column; }
+  #sf-embed .sf-fest-card.is-comp { border-color: rgba(231,219,120,.32); border-top-color: #e7db78; }
+  #sf-embed .sf-fest-card[hidden] { display: none; }
+  #sf-embed .sf-fest-body { padding: 1rem 1rem .85rem; display: flex; flex-direction: column; gap: .45rem; }
+  #sf-embed .sf-fest-tags { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+  #sf-embed .sf-fest-tag { font-family: 'Geist Mono', monospace; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; border-radius: 3px; padding: .08rem .45rem; line-height: 1.5; border: 1px solid; }
+  #sf-embed .sf-fest-tag.type { color: var(--gold); border-color: rgba(212,175,55,.6); }
+  #sf-embed .is-comp .sf-fest-tag.type { color: #e7db78; border-color: rgba(231,219,120,.55); }
+  #sf-embed .sf-fest-tag.heavy { color: #141414; background: var(--gold); border-color: var(--gold); font-weight: 600; }
+  #sf-embed .sf-fest-tag.local { color: #a8d89c; border-color: rgba(168,216,156,.6); background: rgba(168,216,156,.08); }
+  #sf-embed .sf-fest-name { font-size: 1.1rem; font-weight: 500; line-height: 1.3; color: var(--text-main); overflow-wrap: anywhere; margin: 0; }
+  #sf-embed .sf-fest-place { font-size: .85rem; color: #b8b8b8; margin: 0; }
+  #sf-embed .sf-fest-lists { font-family: 'Geist Mono', monospace; font-size: .65rem; letter-spacing: .04em; text-transform: uppercase; color: #b8b8b8; margin: 0; }
+  #sf-embed .sf-fest-deadline { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: .15rem 1rem; align-items: baseline; padding: .85rem 1rem; background: #0e0e0e; border-top: 1px solid #27272a; }
+  #sf-embed .sf-fest-when { font-family: 'Geist Mono', monospace; font-size: 1.35rem; color: var(--text-main); white-space: nowrap; }
+  #sf-embed .sf-fest-what { font-size: .85rem; color: #b8b8b8; text-align: right; overflow-wrap: anywhere; }
+  #sf-embed .sf-fest-left { font-family: 'Geist Mono', monospace; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--gold); }
+  #sf-embed .sf-fest-left.soon { color: #f0a07a; }
+  #sf-embed .sf-fest-fee { font-family: 'Geist Mono', monospace; font-size: .75rem; color: #b8b8b8; text-align: right; overflow-wrap: anywhere; }
+  #sf-embed .sf-fest-more { grid-column: 1 / -1; font-size: .8rem; color: #b8b8b8; margin-top: .35rem; }
+  #sf-embed .sf-fest-links { display: flex; flex-wrap: wrap; gap: 1rem; padding: .6rem 1rem .8rem; border-top: 1px solid #27272a; }
+  #sf-embed .sf-fest-links a { font: 400 .8rem 'Geist Mono', monospace; color: var(--text-main); border-bottom: 1px solid rgba(255,255,255,.3); min-height: 32px; display: inline-flex; align-items: center; gap: .35rem; }
+  #sf-embed .sf-fest-links a:hover { border-color: var(--text-main); }
+  #sf-embed .sf-fest-showall { margin-top: 1rem; font: 400 .8rem 'Geist Mono', monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--text-main); background: none; border: 1px solid #27272a; border-radius: 999px; padding: .55rem 1.2rem; min-height: 40px; cursor: pointer; }
+  #sf-embed .sf-fest-showall:hover { border-color: var(--gold); }
+  #sf-embed .sf-fest-showall[hidden] { display: none; }
 </style>
 <link rel="stylesheet" href="/bottom-bar.css?v=20261101-mobile-heroes">
 <script src="/bottom-bar.js?v=20261101-mobile-heroes" defer></script>
@@ -128,6 +159,21 @@
         <p class="reveal reveal-d2" style="font-size: 1.15rem; color: var(--text-muted); max-width: 550px; line-height: 1.6;">A community board for us. Find cast, crew, and collaborators for your next project. Celebrate your wins, your friends, and your journey here.</p>
       </div>
     </div>
+  </section>
+
+  <section class="sf-pg-content sf-fest-section" aria-labelledby="fest-section-title" id="festivals">
+    <h2 class="sf-follow-section-title" id="fest-section-title">Festivals &amp; Comps</h2>
+    <p class="sf-fest-intro">Festivals and screenplay competitions taking entries right now, nearest deadline first. Heavyweight means it made two or more of our lists. Local means Colorado.</p>
+    <div class="sf-board-filter" id="fest-filter" role="group" aria-label="Show festivals" hidden>
+      <button type="button" data-show="all" aria-pressed="true">All</button>
+      <button type="button" data-show="festival" aria-pressed="false">Festivals</button>
+      <button type="button" data-show="competition" aria-pressed="false">Competitions</button>
+      <button type="button" data-show="heavyweight" aria-pressed="false">Heavyweight</button>
+      <button type="button" data-show="local" aria-pressed="false">Local</button>
+    </div>
+    <div class="sf-pg-grid" id="fest-grid"></div>
+    <p class="sf-pg-loading" id="fest-note" role="status">Loading festivals</p>
+    <button type="button" class="sf-fest-showall" id="fest-showall" hidden></button>
   </section>
 
   <section class="sf-pg-content" aria-labelledby="follow-section-title">
@@ -351,6 +397,107 @@
   });
 
   const boardReady = loadBoard();
+</script>
+
+<script type="module">
+  // Festivals & Comps. Read-only feed from the Sweet Flypaper OS; the OS's two-week check keeps dates current.
+  const FEED = 'https://os.sweetflyfilm.org/api/festivals';
+  const FIRST = 9;
+  const grid = document.getElementById('fest-grid');
+  const note = document.getElementById('fest-note');
+  const filterRow = document.getElementById('fest-filter');
+  const showAllBtn = document.getElementById('fest-showall');
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let showing = 'all', expanded = false, today = '';
+
+  function el(tag, className, text) {
+    const n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text) n.textContent = text;
+    return n;
+  }
+  function safeUrl(v) { try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } }
+  const day = ymd => { const [, m, d] = ymd.split('-').map(Number); return `${MON[m - 1]} ${d}`; };
+  const daysLeft = ymd => Math.round((Date.parse(ymd + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+  function leftText(n) { return n <= 0 ? 'Closes today' : n === 1 ? '1 day left' : `${n} days left`; }
+  function link(label, href) {
+    const a = el('a', '', label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    const i = el('i', 'fa-solid fa-arrow-up-right-from-square'); i.setAttribute('aria-hidden', 'true'); i.style.fontSize = '.8em';
+    a.append(i); return a;
+  }
+
+  function card(f) {
+    const comp = f.type === 'competition';
+    const art = el('article', 'sf-fest-card' + (comp ? ' is-comp' : ''));
+    art.dataset.type = f.type;
+    art.dataset.heavyweight = String(!!f.heavyweight);
+    art.dataset.local = String(!!f.local);
+    const body = el('div', 'sf-fest-body');
+    const tags = el('div', 'sf-fest-tags');
+    tags.append(el('span', 'sf-fest-tag type', comp ? 'Competition' : 'Festival'));
+    if (f.heavyweight) tags.append(el('span', 'sf-fest-tag heavy', 'Heavyweight'));
+    if (f.local) tags.append(el('span', 'sf-fest-tag local', 'Local'));
+    body.append(tags, el('h3', 'sf-fest-name', f.name));
+    if (f.name !== f.full_name) body.lastChild.title = f.full_name;
+    const place = [f.place, f.festival_dates ? `Festival ${f.festival_dates}` : ''].filter(Boolean).join(' · ');
+    if (place) body.append(el('p', 'sf-fest-place', place));
+    if (f.lists?.length) body.append(el('p', 'sf-fest-lists', `On our lists: ${f.lists.join(' · ')}`));
+
+    const dl = el('div', 'sf-fest-deadline');
+    const n = daysLeft(f.deadline.date);
+    dl.append(el('span', 'sf-fest-when', day(f.deadline.date)), el('span', 'sf-fest-what', `${f.deadline.label} deadline`));
+    dl.append(el('span', 'sf-fest-left' + (n <= 7 ? ' soon' : ''), leftText(n)), el('span', 'sf-fest-fee', f.deadline.fee || ''));
+    if (f.then) dl.append(el('span', 'sf-fest-more', `Then ${f.then.label.toLowerCase()} ${day(f.then.date)}`));
+
+    const links = el('div', 'sf-fest-links');
+    const submit = safeUrl(f.submit_url), site = safeUrl(f.website);
+    if (submit) links.append(link(comp ? 'Enter' : 'Submit', submit));
+    if (site && site !== submit) links.append(link('Website', site));
+
+    art.append(body, dl);
+    if (links.children.length) art.append(links);
+    return art;
+  }
+
+  function apply() {
+    const cards = [...grid.children];
+    const match = c => showing === 'all' || (showing === 'festival' || showing === 'competition' ? c.dataset.type === showing : c.dataset[showing] === 'true');
+    let shown = 0;
+    const matching = cards.filter(match).length;
+    for (const c of cards) {
+      const on = match(c) && (expanded || shown < FIRST);
+      c.hidden = !on;
+      if (on) shown++;
+    }
+    for (const b of filterRow.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.show === showing));
+    showAllBtn.hidden = expanded || matching <= FIRST;
+    showAllBtn.textContent = `Show all ${matching}`;
+    note.textContent = matching ? '' : 'None of these are taking entries right now.';
+  }
+  filterRow.addEventListener('click', e => {
+    const b = e.target.closest('button[data-show]');
+    if (!b) return;
+    showing = b.dataset.show; expanded = false; apply();
+  });
+  showAllBtn.addEventListener('click', () => { expanded = true; apply(); });
+
+  try {
+    const res = await fetch(FEED, { signal: AbortSignal.timeout(8000) });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error();
+    today = data.today;
+    grid.replaceChildren(...data.festivals.map(card));
+    const has = {
+      festival: data.festivals.some(f => f.type === 'festival'), competition: data.festivals.some(f => f.type === 'competition'),
+      heavyweight: data.festivals.some(f => f.heavyweight), local: data.festivals.some(f => f.local),
+    };
+    for (const b of filterRow.querySelectorAll('button[data-show]')) b.hidden = b.dataset.show !== 'all' && !has[b.dataset.show];
+    filterRow.hidden = data.festivals.length < 2;
+    if (!data.festivals.length) { note.textContent = 'Nothing is taking entries right now. Check back soon.'; }
+    else apply();
+  } catch {
+    note.textContent = 'Festivals could not load. Try again in a minute.';
+  }
 </script>
 
 </body>
