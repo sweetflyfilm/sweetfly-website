@@ -1,10 +1,13 @@
 # Daily snapshot of the Follow board into follow.html, so search engines can read the posts and
-# festivals (see scripts/prerender-follow.mjs). 5:17 am Denver in winter (11:17 UTC); also runnable by hand.
+# festivals (see scripts/prerender-follow.mjs). Runs at 5:17 am and 12:43 pm Denver in winter (11:17 and
+# 19:43 UTC); also runnable by hand. Two times because GitHub's schedule is best effort and can drop a run
+# (it skipped the first 11:17 run on 2026-12-03); a run with nothing new publishes nothing.
 name: Follow board snapshot
 
 on:
   schedule:
     - cron: '17 11 * * *'
+    - cron: '43 19 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +21,7 @@ concurrency:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
