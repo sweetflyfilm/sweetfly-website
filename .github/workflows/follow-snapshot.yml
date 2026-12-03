@@ -1,0 +1,45 @@
+# Daily snapshot of the Follow board into follow.html, so search engines can read the posts and
+# festivals (see scripts/prerender-follow.mjs). 5:17 am Denver in winter (11:17 UTC); also runnable by hand.
+name: Follow board snapshot
+
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: follow-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install headless Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Snapshot the board
+        run: node scripts/prerender-follow.mjs
+      - name: Publish if it changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- follow.html; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add follow.html
+          git commit -m "Follow: daily board snapshot for search engines"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Pushes made with the Actions token may not start a Pages build on their own.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
