@@ -27,3 +27,32 @@ export function communitySearchFields(post) {
     tags: [communityCategory(post.category)], source: post,
   };
 }
+
+// Festivals & Comps (Grant 2026-12-02): festivals and screenplay competitions taking
+// entries now, from the OS. They sit on the Follow board as cards and in site search.
+export const FESTIVALS_API = 'https://os.sweetflyfilm.org/api/festivals';
+
+export async function readFestivals() {
+  const response = await fetch(FESTIVALS_API, { signal: AbortSignal.timeout(8000) });
+  const data = await response.json();
+  if (!response.ok || !data.ok || !Array.isArray(data.festivals)) throw new Error('Festivals could not load.');
+  return { today: data.today, festivals: data.festivals };
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 'Dec 11' from '2026-12-11'. */
+export function festivalDay(ymd) {
+  const [, m, d] = String(ymd).split('-').map(Number);
+  return m ? `${MONTHS[m - 1]} ${d}` : '';
+}
+export const festivalKindLabel = f => (f.type === 'competition' ? 'Competition' : 'Festival');
+
+export function festivalSearchFields(f) {
+  const tags = ['festival', 'festivals', 'comps', festivalKindLabel(f).toLowerCase(), ...(f.type === 'competition' ? ['screenplay', 'contest'] : []),
+    ...(f.heavyweight ? ['heavyweight'] : []), ...(f.local ? ['local', 'colorado'] : []), ...(f.lists || [])];
+  return {
+    id: `festival:${f.id}`, type: 'festival', title: f.name,
+    body: [f.full_name, f.place, f.accepts, f.festival_dates, `${f.deadline.label} deadline ${festivalDay(f.deadline.date)}`, f.deadline.fee].filter(Boolean).join(' '),
+    tags, source: f,
+  };
+}

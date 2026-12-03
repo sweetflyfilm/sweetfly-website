@@ -1,5 +1,5 @@
 import { createSearchRecord, searchRecords, normalizeSearchText } from './follow-search.js?v=20261108-discovery';
-import { readCommunityBoard, communitySearchFields } from './community-source.js?v=20261101-header-search';
+import { readCommunityBoard, communitySearchFields, readFestivals, festivalSearchFields, festivalDay, festivalKindLabel } from './community-source.js?v=20261202-festivals';
 
 export function filmSearchRecords(document, origin) {
   return [...document.querySelectorAll('.sf-project-card')].flatMap(card => {
@@ -19,7 +19,7 @@ const PAGES = [
   { id: 'reel', title: 'Studio Reel', url: '/four-ways#studio-reel', description: 'Watch the Sweet Flypaper studio reel.', tags: ['reel', 'showreel', 'demo', 'sizzle', 'video', 'production', 'portfolio'] },
   { id: 'about', title: 'About Sweet Flypaper', url: '/info.html', description: 'Our people, mission and story.', tags: ['about', 'info', 'team', 'people', 'founders', 'profile', 'biography', 'contact'] },
   { id: 'watch', title: 'Watch Our Films', url: '/watch.html', description: 'Features, shorts and series from Sweet Flypaper.', tags: ['watch', 'films', 'movies', 'series', 'trailers', 'portfolio'] },
-  { id: 'follow', title: 'Follow · Community Board', url: '/follow.html', description: 'Published posts, crew calls, events and community news.', tags: ['follow', 'community', 'posts', 'jobs', 'cast', 'crew', 'news', 'newsletter', 'fly paper'] },
+  { id: 'follow', title: 'Follow · Community Board', url: '/follow.html', description: 'Published posts, crew calls, events and community news.', tags: ['follow', 'community', 'posts', 'jobs', 'cast', 'crew', 'news', 'newsletter', 'fly paper', 'festivals', 'competitions', 'comps'] },
   { id: 'rent', title: 'Rent Gear · SweetFly Shop', url: 'https://rent.sweetflyfilm.com/', description: 'Camera, lighting, grip and basecamp rentals.', tags: ['rent', 'rental', 'rentals', 'equipment', 'gear', 'camera', 'lighting', 'grip', 'basecamp', 'shop'] },
 ];
 
@@ -86,9 +86,12 @@ export async function loadSiteSearchIndex() {
       id: 'page:hire', type: 'page', title: PAGES[0].title, tags: PAGES[0].tags,
       body: pageText(document), source: PAGES[0],
     })]),
+    readFestivals().then(({ festivals }) => festivals.map(f => createSearchRecord({ ...festivalSearchFields(f), source: { ...f,
+      url: `/follow.html#fest-${encodeURIComponent(f.id)}`,
+      description: [`${festivalKindLabel(f)} · ${f.deadline.label} deadline ${festivalDay(f.deadline.date)}`, f.deadline.fee, f.place].filter(Boolean).join(' · ') } }))),
   ]);
   sources.forEach((result, index) => {
-    if (result.status === 'rejected') unavailable.push(['films', 'community', 'people', 'service details'][index]);
+    if (result.status === 'rejected') unavailable.push(['films', 'community', 'people', 'service details', 'festival'][index]);
     else for (const record of result.value) {
       const existing = records.findIndex(old => old.id === record.id);
       if (existing >= 0) records[existing] = record; else records.push(record);
@@ -123,19 +126,19 @@ export function initSiteSearch() {
   };
   const render = () => {
     results.replaceChildren();
-    if (!index) { status.textContent = 'Loading people, films, posts and services'; return; }
+    if (!index) { status.textContent = 'Loading people, films, posts, festivals and services'; return; }
     if (!index.records.length && index.unavailable.length) {
       status.textContent = 'Search is unavailable right now. Close and reopen to try again.'; return;
     }
     const warning = index.unavailable.length ? ` ${index.unavailable.join(' and ')} results are currently unavailable.` : '';
-    if (!input.value.trim()) { status.textContent = `Search people, credits, posts, services and the reel.${warning}`; return; }
+    if (!input.value.trim()) { status.textContent = `Search people, credits, posts, festivals, services and the reel.${warning}`; return; }
     const matches = searchRecords(index.records, input.value, { ranked: true });
     status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}.${warning}` : `No matches. Try another name or keyword.${warning}`;
     results.replaceChildren(...matches.map(record => {
       const item = element('li');
       const link = element('a', '', 'sf-site-search-result');
       link.href = record.source.url;
-      link.append(element('small', ({ film: 'Film · Credits', person: 'Profile', board: 'Community Board', page: 'Explore' })[record.type] || 'Explore'), element('strong', record.title),
+      link.append(element('small', ({ film: 'Film · Credits', person: 'Profile', board: 'Community Board', festival: 'Festivals & Comps', page: 'Explore' })[record.type] || 'Explore'), element('strong', record.title),
         element('p', resultDescription(record, input.value)));
       // Same-page post links must release the modal before scrolling the board.
       link.addEventListener('click', () => dialog.close());

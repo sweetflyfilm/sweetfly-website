@@ -54,5 +54,5 @@ function initScrollReveal() {
 
 loadGlobals().then(() => {
   initScrollReveal();
-  import('/site-search.js?v=20261108-discovery').then(({ initSiteSearch }) => initSiteSearch());
+  import('/site-search.js?v=20261202-festivals').then(({ initSiteSearch }) => initSiteSearch());
 });
