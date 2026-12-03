@@ -113,6 +113,21 @@
   #sf-embed .sf-fest-tag { font-family: 'Geist Mono', monospace; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #D4AF37; border: 1px solid #D4AF37; border-radius: 3px; padding: .05rem .4rem; line-height: 1.5; }
   #sf-embed .sf-fest-tag.heavy { color: #141414; background: #D4AF37; }
   #sf-embed .sf-fest-tag.local { color: #a8d89c; border-color: #a8d89c; }
+  /* Festival logos come from the OS feed; white logos sit on a dark tile instead of the light one. */
+  #sf-embed .sf-pg-img-wrap.is-logo.is-dark { background-color: #0a0a0a; border: 1px solid #333; }
+  /* Each kind has its own color (Grant 2026-12-03: Community and Jobs looked the same):
+     Gig teal, Job blue, Community pink (the page's own hero pink), Festivals gold. */
+  #sf-embed .sf-job-tag, #sf-embed .sf-com-tag { font-family: 'Geist Mono', monospace; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid; border-radius: 3px; padding: .05rem .4rem; line-height: 1.5; }
+  #sf-embed .sf-job-tag { color: #7fb0d4; }
+  #sf-embed .sf-com-tag { color: #f27bbd; }
+  #sf-embed .sf-pg-card.is-job { border-color: rgba(127, 176, 212, 0.55); }
+  #sf-embed .sf-pg-card.is-community { border-color: rgba(242, 123, 189, 0.5); }
+  #sf-embed .sf-board-filter button[data-show]:not([data-show="all"])::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: .5rem; vertical-align: 1px; background: var(--kind); }
+  #sf-embed .sf-board-filter button[data-show="gig"] { --kind: #4aa79d; }
+  #sf-embed .sf-board-filter button[data-show="job"] { --kind: #7fb0d4; }
+  #sf-embed .sf-board-filter button[data-show="community"] { --kind: #f27bbd; }
+  #sf-embed .sf-board-filter button[data-show="festival"] { --kind: #D4AF37; }
+  #sf-embed .sf-board-filter button[data-show]:not([data-show="all"])[aria-pressed="true"] { border-color: var(--kind); }
 </style>
 <link rel="stylesheet" href="/bottom-bar.css?v=20261101-mobile-heroes">
 <script src="/bottom-bar.js?v=20261101-mobile-heroes" defer></script>
@@ -234,7 +249,7 @@
   function card(post) {
     const article = el('article', 'sf-pg-card');
     article.dataset.kind = kindOf(post);
-    if (article.dataset.kind === 'gig') article.classList.add('is-gig');
+    article.classList.add(`is-${article.dataset.kind}`);
     article.id = `post-${post.id}`;
     const imgWrap = el('div', 'sf-pg-img-wrap');
     if (/^(Job|Gig)$/i.test(categoryLabel(post.category).trim())) imgWrap.classList.add('is-logo');
@@ -243,8 +258,9 @@
 
     const info = el('div', 'sf-pg-info');
     const meta = el('div', 'sf-pg-meta');
-    if (article.dataset.kind === 'gig') meta.append(el('span', 'sf-gig-tag', 'Gig'), el('span', '', monthYear(post.created_at)));
-    else meta.append(el('span', 'sf-gold-dot'), el('span', '', `${categoryLabel(post.category)} · ${monthYear(post.created_at)}`));
+    const tagClass = { gig: 'sf-gig-tag', job: 'sf-job-tag', community: 'sf-com-tag' }[article.dataset.kind];
+    const tagText = article.dataset.kind === 'community' ? categoryLabel(post.category) : article.dataset.kind === 'gig' ? 'Gig' : 'Job';
+    meta.append(el('span', tagClass, tagText), el('span', '', monthYear(post.created_at)));
     const details = el('div', 'sf-pg-full');
     if (post.description) details.append(field('Details', post.description));
     if (post.roles_needed) details.append(field('Roles Needed', post.roles_needed));
@@ -284,6 +300,13 @@
     const article = el('article', 'sf-pg-card is-fest');
     article.dataset.kind = 'festival';
     article.id = `fest-${f.id}`;
+    const logo = safeUrl(f.logo);
+    if (logo) {
+      const imgWrap = el('div', f.logo_tile === 'dark' ? 'sf-pg-img-wrap is-logo is-dark' : 'sf-pg-img-wrap is-logo');
+      const img = el('img'); img.src = logo; img.alt = f.name; img.loading = 'lazy';
+      img.addEventListener('error', () => imgWrap.remove());
+      imgWrap.append(img); article.append(imgWrap);
+    }
     const info = el('div', 'sf-pg-info');
     const meta = el('div', 'sf-pg-meta');
     meta.append(el('span', 'sf-fest-tag', festivalKindLabel(f)));
@@ -338,9 +361,22 @@
     applyFilter();
   });
 
+  // All mixes the two (Grant 2026-12-03: so festivals don't sit in one block): festivals keep
+  // nearest-deadline order and are spread evenly through the posts, starting with the one closing first.
+  function mix(postCards, festCards) {
+    const out = [];
+    const total = postCards.length + festCards.length;
+    let p = 0, f = 0;
+    for (let i = 0; i < total; i++) {
+      const festDue = festCards.length && (f + 1) / festCards.length <= (p + 1) / (postCards.length || 1);
+      if (f < festCards.length && (festDue || p >= postCards.length)) out.push(festCards[f++]);
+      else out.push(postCards[p++]);
+    }
+    return out;
+  }
+
   function render(posts, fests) {
-    // Posts first, then festivals and competitions by nearest deadline.
-    board.replaceChildren(...posts.map(card), ...fests.festivals.map(f => festivalCard(f, fests.today)));
+    board.replaceChildren(...mix(posts.map(card), fests.festivals.map(f => festivalCard(f, fests.today))));
     note.textContent = board.children.length ? '' : 'No community posts yet.';
     // Only offer a filter for kinds the board actually has.
     const kinds = new Set([...board.children].map(a => a.dataset.kind));
