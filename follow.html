@@ -579,16 +579,16 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     const article = el('article', 'sf-pg-card is-rent');
     article.dataset.kind = 'rent';
     article.id = `rent-${item.id}`;
-    const imgWrap = el('div', 'sf-pg-img-wrap is-logo is-dark');
-    const img = el('img'); img.src = `${SHOP}/images/${item.pic}`; img.alt = item.name; img.loading = 'lazy'; imgWrap.append(img);
+    const imgWrap = el('div', item.photo ? 'sf-pg-img-wrap' : 'sf-pg-img-wrap is-logo is-dark');
+    const img = el('img'); img.src = item.photo || `${SHOP}/images/${item.pic}`; img.alt = item.name; img.loading = 'lazy'; imgWrap.append(img);
     const info = el('div', 'sf-pg-info');
     const meta = el('div', 'sf-pg-meta');
     const rate = Number(item.rate);
-    meta.append(el('span', 'sf-rent-tag', 'Rent'), el('span', '', `$${Number.isInteger(rate) ? rate : rate.toFixed(2)} a ${item.unit || 'day'}`));
+    meta.append(el('span', 'sf-rent-tag', 'Rent'), el('span', '', item.line || `$${Number.isInteger(rate) ? rate : rate.toFixed(2)} a ${item.unit || 'day'}`));
     const title = el('h3', 'sf-pg-title');
-    const shopLink = el('a', '', item.name); shopLink.href = `${SHOP}/${item.id === 'set-ready' ? 'basecamp' : 'gear'}`;
+    const shopLink = el('a', '', item.name); shopLink.href = item.href || `${SHOP}/${item.id === 'set-ready' ? 'basecamp' : 'gear'}`;
     title.append(shopLink);
-    info.append(meta, title, el('p', 'sf-pg-byline', 'SweetFly Shop · Aurora and Denver'));
+    info.append(meta, title, el('p', 'sf-pg-byline', item.byline || 'SweetFly Shop · Aurora and Denver'));
     if (item.note) info.append(el('p', 'sf-pg-excerpt', item.note));
     const links = el('div', 'sf-rent-links');
     const more = el('a', 'sf-pg-field-link', 'See the Shop'); more.href = shopLink.href;
@@ -598,6 +598,19 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     info.append(links);
     article.append(imgWrap, info);
     return article;
+  }
+
+  // The Shop's own card (Grant 2026-12-03: it is a rental card and always the first card). It replaces
+  // the old "SweetFly Shop" post in the feed and keeps that post's picture.
+  const isShopPost = post => /^sweetfly shop$/i.test(String(post.project_name || '').trim());
+  function shopCard(post) {
+    return rentCard({
+      id: 'shop', name: 'SweetFly Shop', href: `${SHOP}/`, line: 'Aurora and Denver',
+      byline: 'Cameras, lighting, grip and Basecamp',
+      note: 'Cinema cameras, Aputure and GVM lighting, grip and Basecamp gear for small crews, independent and documentary filmmakers. Pick up in Aurora or Denver, or ship through ShareGrid.',
+      photo: safeUrl(post && post.image_url), pic: 'red.svg',
+      sharegrid: 'https://www.sharegrid.com/p/sweetfly',
+    });
   }
 
   const filterRow = document.getElementById('board-filter');
@@ -634,8 +647,9 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
   }
 
   function render(posts, fests, gear = []) {
-    const cards = mix(posts.map(card), fests.festivals.map(f => festivalCard(f, fests.today)));
-    gear.map(rentCard).forEach((c, i) => { const at = 2 + i * 11; if (at <= cards.length) cards.splice(at, 0, c); });
+    const cards = mix(posts.filter(p => !isShopPost(p)).map(card), fests.festivals.map(f => festivalCard(f, fests.today)));
+    gear.map(rentCard).forEach((c, i) => { const at = 3 + i * 11; if (at <= cards.length) cards.splice(at, 0, c); });
+    cards.unshift(shopCard(posts.find(isShopPost)));
     board.replaceChildren(...cards);
     note.textContent = board.children.length ? '' : 'No community posts yet.';
     // Only offer a filter for kinds the board actually has.
