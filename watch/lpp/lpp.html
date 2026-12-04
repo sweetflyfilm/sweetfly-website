@@ -375,6 +375,29 @@
 </style>
 <link rel="stylesheet" href="/bottom-bar.css?v=20261101-mobile-heroes">
 <script src="/bottom-bar.js?v=20261101-mobile-heroes" defer></script>
+
+<style>
+  /* Trailer player and Cast & Crew (2026-12-03): the film's own page carries its trailer and credits. */
+  #sf-embed .film-section { border-bottom: 1px solid var(--border-color); padding: 3.5rem 0 4rem; background: var(--bg-dark); scroll-margin-top: 90px; }
+  #sf-embed .film-section-head { margin-bottom: 2rem; }
+  #sf-embed .film-section-head h3 { font-size: 1.5rem; }
+  #sf-embed .film-player { position: relative; aspect-ratio: 16 / 9; max-width: 960px; border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; background: #000; }
+  #sf-embed .film-player iframe, #sf-embed .film-player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #sf-embed .film-credits-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+  #sf-embed .film-credits-panel { border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; }
+  #sf-embed .film-credits-title { font-family: 'Geist Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); padding: 0.9rem 1.75rem; border-bottom: 1px solid var(--border-color); margin: 0; }
+  #sf-embed .film-credits-list { display: grid; grid-template-columns: 1fr; margin: 0 0 -1px; padding: 0; list-style: none; }
+  #sf-embed .film-credits-list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sf-embed .film-credit { padding: 0.95rem 1.75rem; border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+  #sf-embed .film-credit-role { font-family: 'Geist Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+  #sf-embed .film-credit-name { font-size: 0.95rem; color: var(--text-main); line-height: 1.5; }
+  @media (max-width: 800px) {
+    #sf-embed .film-section { padding: 2.5rem 0 3rem; }
+    #sf-embed .film-credits-grid, #sf-embed .film-credits-list.two { grid-template-columns: 1fr; }
+    #sf-embed .film-credit, #sf-embed .film-credits-title { padding-left: 1.1rem; padding-right: 1.1rem; }
+  }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Love, Pills, & A Pistol","url":"https://sweetflyfilm.com/watch/lpp/lpp.html","image":"https://sweetflyfilm.com/watch/lpp/images/poster-wide.jpg","description":"Love, Pills, & A Pistol: is love ever enough? A short film about addiction, relationships and the breaking point, from Grant Hughes and Terrell Lamont. Film Shortage 2025 selection.","director":[{"@type":"Person","name":"Terrell Lamont"}],"productionCompany":{"@type":"Organization","name":"Sweet Flypaper of Film","url":"https://sweetflyfilm.com/"},"alternateName":"Love, Pills and A Pistol","author":[{"@type":"Person","name":"Terrell Lamont"},{"@type":"Person","name":"Grant Hughes"}],"producer":[{"@type":"Person","name":"Grant Hughes"},{"@type":"Person","name":"Emily Lamont"}],"actor":[{"@type":"Person","name":"Charlize Delenn"},{"@type":"Person","name":"Rich Richardson III"}],"award":"Film Shortage 2025, Selection","sameAs":["https://www.imdb.com/title/tt33643529/"],"trailer":{"@type":"VideoObject","name":"Love, Pills, & A Pistol: Official Trailer","description":"Love, Pills, & A Pistol: is love ever enough? A short film about addiction, relationships and the breaking point, from Grant Hughes and Terrell Lamont. Film Shortage 2025 selection.","thumbnailUrl":"https://i.ytimg.com/vi/dvpcg-AN1lI/maxresdefault.jpg","uploadDate":"2025-04-22T11:00:26-07:00","duration":"PT53S","embedUrl":"https://www.youtube.com/embed/dvpcg-AN1lI"}}</script>
 </head>
 <body>
 
@@ -400,7 +423,7 @@
       <div class="sf-container">
         <div class="project-type-pill reveal"><i class="fa-solid fa-film" style="font-size:0.6rem;"></i> Short Film &nbsp;·&nbsp; 2027</div>
         <h1 class="reveal reveal-d1">Love, Pills,<br>& A Pistol</h1>
-        <div class="project-hero-actions reveal reveal-d2"><a href="https://pub-9ec495f3f50a4ce4996997612a67d638.r2.dev/video/lpp-trailer.mp4" target="_blank" rel="noopener" class="sf-btn sf-btn-ghost">Trailer <i class="fa-solid fa-play" style="font-size:0.75rem;"></i></a> <button type="button" class="sf-btn sf-hero-gold" disabled aria-disabled="true">Coming Soon</button></div>
+        <div class="project-hero-actions reveal reveal-d2"><a href="#trailer" class="sf-btn sf-btn-ghost">Trailer <i class="fa-solid fa-play" style="font-size:0.75rem;"></i></a> <button type="button" class="sf-btn sf-hero-gold" disabled aria-disabled="true">Coming Soon</button></div>
       </div>
     </div>
   </section>
@@ -440,8 +463,19 @@
           <div class="sidebar-item"><span class="sidebar-label">Directed By</span><span class="sidebar-value">Terrell Lamont</span></div>
           <div class="sidebar-item"><span class="sidebar-label">Made In</span><span class="sidebar-value"><a href="https://rent.sweetflyfilm.com/" class="sidebar-link">SweetFly Shop</a> — Aurora, CO</span></div>
           <div class="sidebar-item"><span class="sidebar-label">Recognition</span><span class="sidebar-value sidebar-gold"><i class="fa-solid fa-award" style="font-size:0.8rem; margin-right:0.4rem;"></i>Film Shortage 2025</span></div>
+          <div class="sidebar-item"><span class="sidebar-label">More</span><span class="sidebar-value"><a href="https://www.imdb.com/title/tt33643529/" target="_blank" rel="noopener" class="sidebar-link">IMDb</a></span></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="film-section" id="trailer" aria-labelledby="trailer-heading">
+    <div class="sf-container">
+      <div class="film-section-head reveal">
+        <span class="sf-label">Trailer</span>
+        <h3 id="trailer-heading">Official Trailer</h3>
+      </div>
+      <div class="film-player reveal reveal-d1"><iframe src="https://www.youtube-nocookie.com/embed/dvpcg-AN1lI" title="Love, Pills, &amp; A Pistol: Official Trailer" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     </div>
   </section>
 
@@ -466,6 +500,38 @@
         <div class="media-dot" onclick="sfGoToMediaSlide(1)"></div>
         <div class="media-dot" onclick="sfGoToMediaSlide(2)"></div>
         <div class="media-dot" onclick="sfGoToMediaSlide(3)"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="film-section" id="credits" aria-labelledby="credits-heading">
+    <div class="sf-container">
+      <div class="film-section-head reveal">
+        <span class="sf-label">Credits</span>
+        <h3 id="credits-heading">Cast &amp; Crew</h3>
+      </div>
+      <div class="film-credits-grid reveal reveal-d1">
+        <div class="film-credits-panel">
+          <h4 class="film-credits-title">Cast</h4>
+          <ul class="film-credits-list">
+          <li class="film-credit"><span class="film-credit-name">Charlize Delenn</span></li>
+          <li class="film-credit"><span class="film-credit-name">Rich Richardson III</span></li>
+          </ul>
+        </div>
+        <div class="film-credits-panel">
+          <h4 class="film-credits-title">Crew</h4>
+          <ul class="film-credits-list two">
+          <li class="film-credit"><span class="film-credit-role">Directed by</span><span class="film-credit-name">Terrell Lamont</span></li>
+          <li class="film-credit"><span class="film-credit-role">Written by</span><span class="film-credit-name">Terrell Lamont<br>Grant Hughes</span></li>
+          <li class="film-credit"><span class="film-credit-role">Produced by</span><span class="film-credit-name">Grant Hughes<br>Emily Lamont</span></li>
+          <li class="film-credit"><span class="film-credit-role">Director of Photography</span><span class="film-credit-name">Terrell Lamont</span></li>
+          <li class="film-credit"><span class="film-credit-role">1st Assistant Director</span><span class="film-credit-name">Emily Lamont</span></li>
+          <li class="film-credit"><span class="film-credit-role">Sound Recordist</span><span class="film-credit-name">Will Owens</span></li>
+          <li class="film-credit"><span class="film-credit-role">Intimacy Coordinator</span><span class="film-credit-name">Laura Lounge</span></li>
+          <li class="film-credit"><span class="film-credit-role">Production Assistant</span><span class="film-credit-name">Dixie Hughes</span></li>
+          <li class="film-credit"><span class="film-credit-role">Production Company</span><span class="film-credit-name">Sweet Flypaper of Film</span></li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>

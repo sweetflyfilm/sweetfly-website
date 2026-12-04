@@ -133,6 +133,14 @@
   #sf-embed .sf-com-tag { color: #f27bbd; }
   #sf-embed .sf-pg-card.is-job { border-color: rgba(127, 176, 212, 0.55); }
   #sf-embed .sf-pg-card.is-community { border-color: rgba(242, 123, 189, 0.5); }
+  /* Rent (Grant 2026-12-03: the rental site is the advert on this board): gear from SweetFly Shop as
+     ordinary board cards, tan tag and edge, spread through All and under their own filter. */
+  #sf-embed .sf-rent-tag { font-family: 'Geist Mono', monospace; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #d9a86c; border: 1px solid #d9a86c; border-radius: 3px; padding: .05rem .4rem; line-height: 1.5; }
+  #sf-embed .sf-pg-card.is-rent { border-color: rgba(217, 168, 108, 0.6); }
+  #sf-embed .sf-pg-card.is-rent .sf-pg-title a { color: inherit; }
+  #sf-embed .sf-pg-card.is-rent .sf-pg-title a:hover { color: var(--gold); }
+  #sf-embed .sf-rent-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; }
+  #sf-embed .sf-board-filter button[data-show="rent"] { --kind: #d9a86c; }
   #sf-embed .sf-board-filter button[data-show]:not([data-show="all"])::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: .5rem; vertical-align: 1px; background: var(--kind); }
   #sf-embed .sf-board-filter button[data-show="gig"] { --kind: #4aa79d; }
   #sf-embed .sf-board-filter button[data-show="job"] { --kind: #7fb0d4; }
@@ -172,6 +180,7 @@
       <button type="button" data-show="job" aria-pressed="false">Jobs</button>
       <button type="button" data-show="community" aria-pressed="false">Community</button>
       <button type="button" data-show="festival" aria-pressed="false">Festivals &amp; Comps</button>
+      <button type="button" data-show="rent" aria-pressed="false">Rent gear</button>
     </div>
     <!-- The cards below are a daily snapshot written by scripts/prerender-follow.mjs so search engines
          can read the board; the script further down replaces them with the live board on load. -->
@@ -552,6 +561,45 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     return article;
   }
 
+  // Gear to rent from SweetFly Shop: the board's advert. Names, prices and ShareGrid links come from the
+  // Shop's gear list; pictures are the Shop site's own. If the list cannot be read the board shows none.
+  const SHOP = 'https://rent.sweetflyfilm.com';
+  const RENT_PICKS = [
+    ['red-dragon', 'red.svg'], ['ls600d', '600.svg'], ['bmpcc-indie', 'bm.svg'], ['set-ready', 'field-village-canopy.png'],
+    ['pkg-dolly', 'dana.svg'], ['c300d', '300.svg'], ['pyro-s', 'hollyland.png'], ['aputure-3', 'aputurekit.svg'],
+    ['storm80c', '80.svg'], ['gvm-pro3', 'gvmkit.svg'],
+  ];
+  async function readGear() {
+    const res = await fetch('https://os.sweetflyfilm.org/api/gear-catalog', { signal: AbortSignal.timeout(8000) });
+    const data = await res.json();
+    const byId = new Map((data.groups || []).flatMap(g => g.items || []).map(i => [i.id, i]));
+    return RENT_PICKS.map(([id, pic]) => byId.has(id) ? { ...byId.get(id), pic } : null).filter(Boolean);
+  }
+  function rentCard(item) {
+    const article = el('article', 'sf-pg-card is-rent');
+    article.dataset.kind = 'rent';
+    article.id = `rent-${item.id}`;
+    const imgWrap = el('div', 'sf-pg-img-wrap is-logo is-dark');
+    const img = el('img'); img.src = `${SHOP}/images/${item.pic}`; img.alt = item.name; img.loading = 'lazy'; imgWrap.append(img);
+    const info = el('div', 'sf-pg-info');
+    const meta = el('div', 'sf-pg-meta');
+    const rate = Number(item.rate);
+    meta.append(el('span', 'sf-rent-tag', 'Rent'), el('span', '', `$${Number.isInteger(rate) ? rate : rate.toFixed(2)} a ${item.unit || 'day'}`));
+    const title = el('h3', 'sf-pg-title');
+    const shopLink = el('a', '', item.name); shopLink.href = `${SHOP}/${item.id === 'set-ready' ? 'basecamp' : 'gear'}`;
+    title.append(shopLink);
+    info.append(meta, title, el('p', 'sf-pg-byline', 'SweetFly Shop · Aurora and Denver'));
+    if (item.note) info.append(el('p', 'sf-pg-excerpt', item.note));
+    const links = el('div', 'sf-rent-links');
+    const more = el('a', 'sf-pg-field-link', 'See the Shop'); more.href = shopLink.href;
+    links.append(more);
+    const sg = safeUrl(item.sharegrid);
+    if (sg) { const a = el('a', 'sf-pg-field-link', 'Book on ShareGrid'); a.href = sg; a.target = '_blank'; a.rel = 'noopener'; links.append(a); }
+    info.append(links);
+    article.append(imgWrap, info);
+    return article;
+  }
+
   const filterRow = document.getElementById('board-filter');
   let showing = 'all';
   function applyFilter() {
@@ -585,8 +633,10 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     return out;
   }
 
-  function render(posts, fests) {
-    board.replaceChildren(...mix(posts.map(card), fests.festivals.map(f => festivalCard(f, fests.today))));
+  function render(posts, fests, gear = []) {
+    const cards = mix(posts.map(card), fests.festivals.map(f => festivalCard(f, fests.today)));
+    gear.map(rentCard).forEach((c, i) => { const at = 2 + i * 11; if (at <= cards.length) cards.splice(at, 0, c); });
+    board.replaceChildren(...cards);
     note.textContent = board.children.length ? '' : 'No community posts yet.';
     // Only offer a filter for kinds the board actually has.
     const kinds = new Set([...board.children].map(a => a.dataset.kind));
@@ -612,12 +662,13 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
 
   async function loadBoard() {
     try {
-      const [{ endpoint, posts }, fests] = await Promise.all([
+      const [{ endpoint, posts }, fests, gear] = await Promise.all([
         readCommunityBoard(),
         readFestivals().catch(() => ({ today: '', festivals: [] })),
+        readGear().catch(() => []),
       ]);
       activeCommunityApi = endpoint;
-      render(posts, fests);
+      render(posts, fests, gear);
     } catch {
       note.textContent = 'The board could not load. Try again in a minute.';
       document.body.dataset.board = 'failed';

@@ -373,6 +373,29 @@
 </style>
 <link rel="stylesheet" href="/bottom-bar.css?v=20261101-mobile-heroes">
 <script src="/bottom-bar.js?v=20261101-mobile-heroes" defer></script>
+
+<style>
+  /* Trailer player and Cast & Crew (2026-12-03): the film's own page carries its trailer and credits. */
+  #sf-embed .film-section { border-bottom: 1px solid var(--border-color); padding: 3.5rem 0 4rem; background: var(--bg-dark); scroll-margin-top: 90px; }
+  #sf-embed .film-section-head { margin-bottom: 2rem; }
+  #sf-embed .film-section-head h3 { font-size: 1.5rem; }
+  #sf-embed .film-player { position: relative; aspect-ratio: 16 / 9; max-width: 960px; border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; background: #000; }
+  #sf-embed .film-player iframe, #sf-embed .film-player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #sf-embed .film-credits-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+  #sf-embed .film-credits-panel { border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; }
+  #sf-embed .film-credits-title { font-family: 'Geist Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); padding: 0.9rem 1.75rem; border-bottom: 1px solid var(--border-color); margin: 0; }
+  #sf-embed .film-credits-list { display: grid; grid-template-columns: 1fr; margin: 0 0 -1px; padding: 0; list-style: none; }
+  #sf-embed .film-credits-list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sf-embed .film-credit { padding: 0.95rem 1.75rem; border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+  #sf-embed .film-credit-role { font-family: 'Geist Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+  #sf-embed .film-credit-name { font-size: 0.95rem; color: var(--text-main); line-height: 1.5; }
+  @media (max-width: 800px) {
+    #sf-embed .film-section { padding: 2.5rem 0 3rem; }
+    #sf-embed .film-credits-grid, #sf-embed .film-credits-list.two { grid-template-columns: 1fr; }
+    #sf-embed .film-credit, #sf-embed .film-credits-title { padding-left: 1.1rem; padding-right: 1.1rem; }
+  }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Before The Sun","url":"https://sweetflyfilm.com/watch/b4ts/b4ts.html","image":"https://sweetflyfilm.com/watch/b4ts/images/b4ts-poster.jpg","description":"Before The Sun: &quot;You are enough for me.&quot; An intimate short drama created by Devin Hill. Official Selection, Seen on the Scene IV (2026).","director":[{"@type":"Person","name":"Terrell Lamont"}],"productionCompany":{"@type":"Organization","name":"Sweet Flypaper of Film","url":"https://sweetflyfilm.com/"},"creator":[{"@type":"Person","name":"Devin Hill"}],"actor":[{"@type":"Person","name":"Charlize Delenn"},{"@type":"Person","name":"D Kendrick"},{"@type":"Person","name":"Esther Omegba"},{"@type":"Person","name":"Rich Richardson III"},{"@type":"Person","name":"Xavier Evans"}],"award":"Official Selection, Seen on the Scene IV (2026)","trailer":{"@type":"VideoObject","name":"Before The Sun: Teaser","description":"Before The Sun: &quot;You are enough for me.&quot; An intimate short drama created by Devin Hill. Official Selection, Seen on the Scene IV (2026).","thumbnailUrl":"https://sweetflyfilm.com/watch/b4ts/images/b4ts-poster.jpg","uploadDate":"2026-11-03T00:19:04Z","contentUrl":"https://pub-9ec495f3f50a4ce4996997612a67d638.r2.dev/video/b4ts-teaser.mp4"}}</script>
 </head>
 <body>
 
@@ -398,7 +421,7 @@
       <div class="sf-container">
         <div class="project-type-pill reveal"><i class="fa-solid fa-film" style="font-size:0.6rem;"></i> Short Film &nbsp;·&nbsp; 2028</div>
         <h1 class="reveal reveal-d1">Before<br>The Sun</h1>
-        <div class="project-hero-actions reveal reveal-d2"><a href="https://pub-9ec495f3f50a4ce4996997612a67d638.r2.dev/video/b4ts-teaser.mp4" target="_blank" rel="noopener" class="sf-btn sf-btn-ghost">Teaser <i class="fa-solid fa-play" style="font-size:0.75rem;"></i></a> <button type="button" class="sf-btn sf-hero-gold" disabled aria-disabled="true">Coming Soon</button></div>
+        <div class="project-hero-actions reveal reveal-d2"><a href="#trailer" class="sf-btn sf-btn-ghost">Teaser <i class="fa-solid fa-play" style="font-size:0.75rem;"></i></a> <button type="button" class="sf-btn sf-hero-gold" disabled aria-disabled="true">Coming Soon</button></div>
       </div>
     </div>
   </section>
@@ -435,6 +458,16 @@
     </div>
   </section>
 
+  <section class="film-section" id="trailer" aria-labelledby="trailer-heading">
+    <div class="sf-container">
+      <div class="film-section-head reveal">
+        <span class="sf-label">Teaser</span>
+        <h3 id="trailer-heading">Teaser</h3>
+      </div>
+      <div class="film-player reveal reveal-d1"><video controls playsinline preload="none" poster="/watch/b4ts/images/b4ts-poster.jpg" src="https://pub-9ec495f3f50a4ce4996997612a67d638.r2.dev/video/b4ts-teaser.mp4" aria-label="Before The Sun: Teaser"></video></div>
+    </div>
+  </section>
+
   <section class="media-showcase">
     <div class="sf-container">
       <div class="media-header reveal">
@@ -448,6 +481,42 @@
         <div class="media-slide active" data-slide="0"><img src="/watch/b4ts/images/b4ts-poster.jpg" onerror="this.style.display='none'" alt="Before The Sun — image 1"></div>
       </div>
       
+    </div>
+  </section>
+
+  <section class="film-section" id="credits" aria-labelledby="credits-heading">
+    <div class="sf-container">
+      <div class="film-section-head reveal">
+        <span class="sf-label">Credits</span>
+        <h3 id="credits-heading">Cast &amp; Crew</h3>
+      </div>
+      <div class="film-credits-grid reveal reveal-d1">
+        <div class="film-credits-panel">
+          <h4 class="film-credits-title">Cast</h4>
+          <ul class="film-credits-list">
+          <li class="film-credit"><span class="film-credit-name">Charlize Delenn</span></li>
+          <li class="film-credit"><span class="film-credit-name">D Kendrick</span></li>
+          <li class="film-credit"><span class="film-credit-name">Esther Omegba</span></li>
+          <li class="film-credit"><span class="film-credit-name">Rich Richardson III</span></li>
+          <li class="film-credit"><span class="film-credit-name">Xavier Evans</span></li>
+          </ul>
+        </div>
+        <div class="film-credits-panel">
+          <h4 class="film-credits-title">Crew</h4>
+          <ul class="film-credits-list two">
+          <li class="film-credit"><span class="film-credit-role">Directed by</span><span class="film-credit-name">Terrell Lamont</span></li>
+          <li class="film-credit"><span class="film-credit-role">Created by</span><span class="film-credit-name">Devin Hill</span></li>
+          <li class="film-credit"><span class="film-credit-role">Production</span><span class="film-credit-name">Amanda Edwards<br>Grant Hughes<br>Kallista Palapas<br>Mister Fitzgerald</span></li>
+          <li class="film-credit"><span class="film-credit-role">Camera</span><span class="film-credit-name">Cameron Wallace<br>Miles Ferguson<br>Sierra Shake</span></li>
+          <li class="film-credit"><span class="film-credit-role">Grip &amp; Electric</span><span class="film-credit-name">Daniel &quot;DJ&quot; Daley<br>Elijah Haywood<br>Kade Goss</span></li>
+          <li class="film-credit"><span class="film-credit-role">Production Design &amp; Art</span><span class="film-credit-name">Emmerry Lee<br>Kate Wilhelm<br>Ronnie Garcia<br>Tracy Medberry</span></li>
+          <li class="film-credit"><span class="film-credit-role">Sound</span><span class="film-credit-name">Vicky Vien<br>Will Owens</span></li>
+          <li class="film-credit"><span class="film-credit-role">Hair &amp; Makeup</span><span class="film-credit-name">Becky Donnelly</span></li>
+          <li class="film-credit"><span class="film-credit-role">Catering</span><span class="film-credit-name">Dixie Hughes</span></li>
+          <li class="film-credit"><span class="film-credit-role">Production Company</span><span class="film-credit-name">Sweet Flypaper of Film</span></li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
