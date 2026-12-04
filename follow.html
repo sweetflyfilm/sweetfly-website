@@ -565,17 +565,21 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
 
   // Gear to rent from SweetFly Shop: the board's advert. Names, prices and ShareGrid links come from the
   // Shop's gear list; pictures are the Shop site's own. If the list cannot be read the board shows none.
+  // Each pick: gear id, picture, and its own page on the Shop (Grant 2026-12-03: the cards open the item
+  // pages). A pick added without a page still works: the Shop sends /gear/<id> on to the right page.
   const SHOP = 'https://rent.sweetflyfilm.com';
   const RENT_PICKS = [
-    ['red-dragon', 'red.svg'], ['ls600d', '600.svg'], ['bmpcc-indie', 'bm.svg'], ['set-ready', 'field-village-canopy.png'],
-    ['pkg-dolly', 'dana.svg'], ['c300d', '300.svg'], ['pyro-s', 'hollyland.png'], ['aputure-3', 'aputurekit.svg'],
-    ['storm80c', '80.svg'], ['gvm-pro3', 'gvmkit.svg'],
+    ['red-dragon', 'red.svg', '/gear/red-epic-dragon-6k'], ['ls600d', '600.svg', '/gear/aputure-ls-600d-pro'],
+    ['bmpcc-indie', 'bm.svg', '/gear/blackmagic-pocket-6k-g2-kit'], ['set-ready', 'field-village-canopy.png', '/basecamp'],
+    ['pkg-dolly', 'dana.svg', '/gear/dana-dolly-kit'], ['c300d', '300.svg', '/gear/aputure-ls-c300d-ii'],
+    ['pyro-s', 'hollyland.png', '/gear/hollyland-pyro-s-wireless-kit'], ['aputure-3', 'aputurekit.svg', '/gear/aputure-3-light-package'],
+    ['storm80c', '80.svg', '/gear/aputure-storm-80c'], ['gvm-pro3', 'gvmkit.svg', '/gear/gvm-pro-3-light-kit'],
   ];
   async function readGear() {
     const res = await fetch('https://os.sweetflyfilm.org/api/gear-catalog', { signal: AbortSignal.timeout(8000) });
     const data = await res.json();
     const byId = new Map((data.groups || []).flatMap(g => g.items || []).map(i => [i.id, i]));
-    return RENT_PICKS.map(([id, pic]) => byId.has(id) ? { ...byId.get(id), pic } : null).filter(Boolean);
+    return RENT_PICKS.map(([id, pic, page]) => byId.has(id) ? { ...byId.get(id), pic, href: SHOP + (page || `/gear/${id}`) } : null).filter(Boolean);
   }
   function rentCard(item) {
     const article = el('article', 'sf-pg-card is-rent');
@@ -588,7 +592,7 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     const rate = Number(item.rate);
     meta.append(el('span', 'sf-rent-tag', 'Rent'), el('span', '', item.line || `$${Number.isInteger(rate) ? rate : rate.toFixed(2)} a ${item.unit || 'day'}`));
     const title = el('h3', 'sf-pg-title');
-    const shopLink = el('a', '', item.name); shopLink.href = item.href || `${SHOP}/${item.id === 'set-ready' ? 'basecamp' : 'gear'}`;
+    const shopLink = el('a', '', item.name); shopLink.href = item.href || `${SHOP}/gear`;
     title.append(shopLink);
     info.append(meta, title, el('p', 'sf-pg-byline', item.byline || 'SweetFly Shop · Aurora and Denver'));
     if (item.note) info.append(el('p', 'sf-pg-excerpt', item.note));
