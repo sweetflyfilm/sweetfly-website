@@ -139,7 +139,9 @@
   #sf-embed .sf-pg-card.is-rent { border-color: rgba(217, 168, 108, 0.6); }
   #sf-embed .sf-pg-card.is-rent .sf-pg-title a { color: inherit; }
   #sf-embed .sf-pg-card.is-rent .sf-pg-title a:hover { color: var(--gold); }
-  #sf-embed .sf-rent-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; }
+  #sf-embed .sf-rent-book { display: inline-flex; align-items: center; gap: .45rem; margin-top: .6rem; min-height: 32px; white-space: nowrap; font-family: 'Geist Mono', monospace; font-size: .75rem; font-weight: 600; color: var(--text-main); }
+  #sf-embed .sf-rent-book img { display: block; width: 84px; height: 20px; }
+  #sf-embed .sf-rent-book:hover { color: var(--gold); }
   #sf-embed .sf-board-filter button[data-show="rent"] { --kind: #d9a86c; }
   #sf-embed .sf-board-filter button[data-show]:not([data-show="all"])::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: .5rem; vertical-align: 1px; background: var(--kind); }
   #sf-embed .sf-board-filter button[data-show="gig"] { --kind: #4aa79d; }
@@ -579,7 +581,7 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     const article = el('article', 'sf-pg-card is-rent');
     article.dataset.kind = 'rent';
     article.id = `rent-${item.id}`;
-    const imgWrap = el('div', item.photo ? 'sf-pg-img-wrap' : 'sf-pg-img-wrap is-logo is-dark');
+    const imgWrap = el('div', item.photo ? 'sf-pg-img-wrap' : 'sf-pg-img-wrap is-logo');
     const img = el('img'); img.src = item.photo || `${SHOP}/images/${item.pic}`; img.alt = item.name; img.loading = 'lazy'; imgWrap.append(img);
     const info = el('div', 'sf-pg-info');
     const meta = el('div', 'sf-pg-meta');
@@ -590,12 +592,9 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     title.append(shopLink);
     info.append(meta, title, el('p', 'sf-pg-byline', item.byline || 'SweetFly Shop · Aurora and Denver'));
     if (item.note) info.append(el('p', 'sf-pg-excerpt', item.note));
-    const links = el('div', 'sf-rent-links');
-    const more = el('a', 'sf-pg-field-link', 'See the Shop'); more.href = shopLink.href;
-    links.append(more);
+    // One line under the card: "Book on" + ShareGrid's logo (Grant 2026-12-03). The title links to the Shop.
     const sg = safeUrl(item.sharegrid);
-    if (sg) { const a = el('a', 'sf-pg-field-link', 'Book on ShareGrid'); a.href = sg; a.target = '_blank'; a.rel = 'noopener'; links.append(a); }
-    info.append(links);
+    if (sg) { const a = el('a', 'sf-rent-book', 'Book on'); a.href = sg; a.target = '_blank'; a.rel = 'noopener'; const logo = el('img'); logo.src = '/images/sharegrid-logo.png'; logo.alt = 'ShareGrid'; logo.width = 84; logo.height = 20; logo.loading = 'lazy'; a.append(logo); info.append(a); }
     article.append(imgWrap, info);
     return article;
   }
