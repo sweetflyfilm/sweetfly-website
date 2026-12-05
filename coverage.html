@@ -207,6 +207,7 @@
   #sf-embed .sf-pricing-tier { font-family: 'Geist Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
   #sf-embed .sf-pricing-rate { display: flex; align-items: flex-start; font-size: 4rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1; margin: 1rem 0 0.5rem; color: var(--text-main) !important; }
   #sf-embed .sf-pricing-currency { font-size: 1.5rem; font-weight: 400; color: var(--text-muted); margin-top: 0.5rem; margin-right: 0.2rem; }
+  #sf-embed .sf-pricing-unit { font-size: 1.1rem; font-weight: 400; letter-spacing: 0; color: var(--text-muted); align-self: flex-end; margin: 0 0 0.45rem 0.45rem; }
   #sf-embed .sf-pricing-sub { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
   #sf-embed .sf-pricing-desc { font-size: 0.95rem; color: var(--text-muted) !important; line-height: 1.7; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); }
  
@@ -231,7 +232,7 @@
 </style>
 <link rel="stylesheet" href="/bottom-bar.css?v=20261101-mobile-heroes">
 <script src="/bottom-bar.js?v=20261101-mobile-heroes" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Script Coverage","serviceType":"Script coverage","url":"https://sweetflyfilm.com/coverage.html","description":"Script coverage from human readers, never AI, with a five-day turnaround. Screenplay notes from Sweet Flypaper of Film's Story Studio.","provider":{"@id":"https://sweetflyfilm.com/#org"},"offers":[{"@type":"Offer","name":"Feature Script, up to 120 pages","price":"80","priceCurrency":"USD","url":"https://sweetflyfilm.com/coverage.html"},{"@type":"Offer","name":"TV Pilot, up to 60 pages","price":"65","priceCurrency":"USD","url":"https://sweetflyfilm.com/coverage.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Script Coverage","serviceType":"Script coverage","url":"https://sweetflyfilm.com/coverage.html","description":"Script coverage from human readers, never AI, with a five-day turnaround. Screenplay notes from Sweet Flypaper of Film's Story Studio.","provider":{"@id":"https://sweetflyfilm.com/#org"},"offers":[{"@type":"Offer","name":"Feature script coverage","url":"https://sweetflyfilm.com/coverage.html","priceSpecification":{"@type":"UnitPriceSpecification","price":"1","priceCurrency":"USD","unitText":"page","minPrice":"20","maxPrice":"100"}},{"@type":"Offer","name":"TV pilot coverage","url":"https://sweetflyfilm.com/coverage.html","priceSpecification":{"@type":"UnitPriceSpecification","price":"1","priceCurrency":"USD","unitText":"page","minPrice":"20"}}]}</script>
 </head>
 <body>
  
@@ -418,14 +419,14 @@
       <div class="sf-pricing-grid reveal">
         <div class="sf-pricing-card">
           <div class="sf-pricing-tier">Feature Script</div>
-          <div class="sf-pricing-rate"><span class="sf-pricing-currency">$</span>80</div>
-          <div class="sf-pricing-sub">Up to 120 pages &middot; 5-day turnaround</div>
+          <div class="sf-pricing-rate"><span class="sf-pricing-currency">$</span>1<span class="sf-pricing-unit">a page</span></div>
+          <div class="sf-pricing-sub">$20 minimum &middot; $100 maximum &middot; 5-day turnaround</div>
           <div class="sf-pricing-desc">Full coverage report for feature-length screenplays. Every element evaluated, every note written by a human reader.</div>
         </div>
         <div class="sf-pricing-card">
           <div class="sf-pricing-tier">TV Pilot</div>
-          <div class="sf-pricing-rate"><span class="sf-pricing-currency">$</span>65</div>
-          <div class="sf-pricing-sub">Up to 60 pages &middot; 5-day turnaround</div>
+          <div class="sf-pricing-rate"><span class="sf-pricing-currency">$</span>1<span class="sf-pricing-unit">a page</span></div>
+          <div class="sf-pricing-sub">$20 minimum &middot; no maximum &middot; 5-day turnaround</div>
           <div class="sf-pricing-desc">Full coverage report for one-hour or half-hour pilots. Series premise, pilot structure, and character potential all assessed.</div>
         </div>
       </div>
