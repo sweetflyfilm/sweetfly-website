@@ -637,8 +637,15 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     return out;
   }
 
+  // Gigs first (Grant 2026-12-06): pinned posts, then gigs, then everything else,
+  // each in the order the board sent them (newest first).
+  const rank = p => (p.pin_to_top ? 0 : kindOf(p) === 'gig' ? 1 : 2);
+  const gigsFirst = list => list.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+
   function render(posts, fests, gear = []) {
-    const cards = mix(posts.filter(p => !isShopPost(p)).map(card), fests.festivals.map(f => festivalCard(f, fests.today)));
+    const lead = gigsFirst(posts.filter(p => !isShopPost(p)));
+    const gigs = lead.filter(p => rank(p) < 2).map(card);
+    const cards = [...gigs, ...mix(lead.slice(gigs.length).map(card), fests.festivals.map(f => festivalCard(f, fests.today)))];
     gear.map(rentCard).forEach((c, i) => { const at = 3 + i * 11; if (at <= cards.length) cards.splice(at, 0, c); });
     cards.unshift(shopCard(posts.find(isShopPost)));
     board.replaceChildren(...cards);
