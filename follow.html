@@ -49,6 +49,18 @@
   @keyframes deepRadar { 0% { transform: translate(-50%,-50%) scale(0.4); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translate(-50%,-50%) scale(8.5); opacity: 0; } }
 
   /* Board grid */
+  /* The Fly Paper signup (Grant 2026-12-08): Beehiiv's own form, embedded. Its look is set in Beehiiv. */
+  #sf-embed .sf-newsletter { scroll-margin-top: 100px; display: grid; grid-template-columns: minmax(0, 1fr) 560px; gap: 1.5rem; align-items: center; margin: 0 0 2rem; padding: 1.25rem; background-color: var(--bg-panel); border: 1px solid #888; border-radius: 2px; }
+  #sf-embed .sf-newsletter h3 { margin: 0 0 .5rem; font-size: 1.35rem; font-weight: 600; }
+  #sf-embed .sf-newsletter p { margin: 0; color: var(--text-muted); line-height: 1.6; }
+  /* Beehiiv's script sizes the frame itself; its form needs about 560px, so it only shows where it fits. */
+  #sf-embed .sf-newsletter iframe { display: block; width: 560px; max-width: 100%; border: 0; margin: 0; background: #fff; }
+  #sf-embed .sf-newsletter-link { display: none; }
+  @media (max-width: 1000px) {
+    #sf-embed .sf-newsletter { grid-template-columns: 1fr; }
+    #sf-embed .sf-newsletter iframe { display: none !important; }
+    #sf-embed .sf-newsletter-link { display: inline-flex; margin-top: 1rem; }
+  }
   #sf-embed .sf-follow-section-title { font-size: 1rem; line-height: 1.4; margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid #888; font-weight: 500; letter-spacing: 0; }
   #sf-embed .sf-pg-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 2rem 2rem 4rem; position: relative; z-index: 10; }
   #sf-embed .sf-pg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
@@ -176,6 +188,14 @@
 
   <section class="sf-pg-content" aria-labelledby="follow-section-title">
     <h2 class="sf-follow-section-title" id="follow-section-title">Newsletter and Community Board</h2>
+    <div class="sf-newsletter" id="newsletter">
+      <div>
+        <h3>Get The Fly Paper</h3>
+        <p>Our monthly newsletter: what we're shooting, who we're cheering on, and what's coming up. Free, once a month.</p>
+        <a class="sf-btn sf-btn-primary sf-newsletter-link" href="https://sweetflyfilm.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Sign up</a>
+      </div>
+      <iframe src="https://subscribe-forms.beehiiv.com/f47d692e-eb14-49b4-b02d-f2e72554aa7f" class="beehiiv-embed" data-test-id="beehiiv-embed" title="Sign up for The Fly Paper" frameborder="0" scrolling="no" loading="lazy"></iframe>
+    </div>
     <div class="sf-board-filter" id="board-filter" role="group" aria-label="Show" hidden>
       <button type="button" data-show="all" aria-pressed="true">All</button>
       <button type="button" data-show="gig" aria-pressed="false">Gigs</button>
@@ -721,5 +741,6 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
   const boardReady = loadBoard();
 </script>
 
+<script async src="https://subscribe-forms.beehiiv.com/embed.js"></script>
 </body>
 </html>
