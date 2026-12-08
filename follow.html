@@ -49,10 +49,14 @@
   @keyframes deepRadar { 0% { transform: translate(-50%,-50%) scale(0.4); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translate(-50%,-50%) scale(8.5); opacity: 0; } }
 
   /* Board grid */
-  /* The Fly Paper signup (Grant 2026-12-08): a button to Beehiiv's signup page; their embedded form was a white box. */
-  #sf-embed .sf-newsletter { scroll-margin-top: 100px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin: 0 0 2rem; padding: 1.25rem; background-color: var(--bg-panel); border: 1px solid #888; border-radius: 2px; }
-  #sf-embed .sf-newsletter h3 { margin: 0 0 .5rem; font-size: 1.35rem; font-weight: 600; }
-  #sf-embed .sf-newsletter p { margin: 0; color: var(--text-muted); line-height: 1.6; }
+  /* The Fly Paper signup card (Grant 2026-12-08): always the first card; Sign up opens the Tally popup 7XWEB0. */
+  #sf-embed .sf-pg-card.is-newsletter { border-color: rgba(212, 175, 55, 0.7); }
+  #sf-embed .sf-pg-card.is-newsletter .sf-pg-img-wrap { background-color: var(--bg-dark); }
+  #sf-embed .sf-pg-card.is-newsletter .sf-pg-img-wrap img { object-fit: contain; filter: none; }
+  #sf-embed .sf-pg-card.is-newsletter .sf-pg-title a { color: inherit; text-decoration: none; }
+  #sf-embed .sf-pg-card.is-newsletter .sf-pg-title a:hover { color: var(--gold); }
+  #sf-embed .sf-news-tag { color: var(--gold); }
+  #sf-embed .sf-news-signup { display: inline-flex; width: auto !important; align-self: flex-start; margin-top: .75rem; padding: .5rem 1.25rem; font-size: .8rem; }
   #sf-embed .sf-follow-section-title { font-size: 1rem; line-height: 1.4; margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid #888; font-weight: 500; letter-spacing: 0; }
   #sf-embed .sf-pg-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 2rem 2rem 4rem; position: relative; z-index: 10; }
   #sf-embed .sf-pg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
@@ -154,8 +158,8 @@
   #sf-embed .sf-board-filter button[data-show="festival"] { --kind: #D4AF37; }
   #sf-embed .sf-board-filter button[data-show]:not([data-show="all"])[aria-pressed="true"] { border-color: var(--kind); }
 </style>
-<link rel="stylesheet" href="/bottom-bar.css?v=20261101-mobile-heroes">
-<script src="/bottom-bar.js?v=20261101-mobile-heroes" defer></script>
+<link rel="stylesheet" href="/bottom-bar.css?v=20261208-newsletter">
+<script src="/bottom-bar.js?v=20261208-newsletter" defer></script>
 </head>
 <body data-bottom-action="post">
 
@@ -180,13 +184,6 @@
 
   <section class="sf-pg-content" aria-labelledby="follow-section-title">
     <h2 class="sf-follow-section-title" id="follow-section-title">Newsletter and Community Board</h2>
-    <div class="sf-newsletter" id="newsletter">
-      <div>
-        <h3>Get The Fly Paper</h3>
-        <p>Our monthly newsletter: what we're shooting, who we're cheering on, and what's coming up. Free, once a month.</p>
-      </div>
-      <a class="sf-btn sf-btn-primary" href="https://sweetflyfilm.beehiiv.com/subscribe" target="_blank" rel="noopener noreferrer">Sign up</a>
-    </div>
     <div class="sf-board-filter" id="board-filter" role="group" aria-label="Show" hidden>
       <button type="button" data-show="all" aria-pressed="true">All</button>
       <button type="button" data-show="gig" aria-pressed="false">Gigs</button>
@@ -657,12 +654,38 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
   const rank = p => (p.pin_to_top ? 0 : kindOf(p) === 'gig' ? 1 : 2);
   const gigsFirst = list => list.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 
+  // The Fly Paper signup (Grant 2026-12-08: "make the first card on the follow page the signup").
+  // Sign up opens the Tally form 7XWEB0 in Tally's corner popup; without Tally's script it opens the form page.
+  const FLY_PAPER_FORM = '7XWEB0';
+  function openFlyPaper(event) {
+    if (!window.Tally || !window.Tally.openPopup) return;
+    event.preventDefault();
+    window.Tally.openPopup(FLY_PAPER_FORM, { hideTitle: true });
+  }
+  function signupCard() {
+    const article = el('article', 'sf-pg-card is-newsletter');
+    article.dataset.kind = 'newsletter';
+    article.id = 'newsletter';
+    const imgWrap = el('div', 'sf-pg-img-wrap');
+    const img = el('img'); img.src = '/images/the-fly-paper-masthead.png'; img.alt = 'The Fly Paper'; img.loading = 'lazy'; imgWrap.append(img);
+    const info = el('div', 'sf-pg-info');
+    const meta = el('div', 'sf-pg-meta');
+    meta.append(el('span', 'sf-news-tag', 'Newsletter'), el('span', '', 'Free, once a month'));
+    const title = el('h3', 'sf-pg-title');
+    const link = el('a', '', 'Get The Fly Paper'); link.href = `https://tally.so/r/${FLY_PAPER_FORM}`; link.addEventListener('click', openFlyPaper);
+    title.append(link);
+    const button = el('a', 'sf-btn sf-btn-primary sf-news-signup', 'Sign up'); button.href = link.href; button.addEventListener('click', openFlyPaper);
+    info.append(meta, title, el('p', 'sf-pg-excerpt', "What we're shooting, who we're cheering on, and what's coming up."), button);
+    article.append(imgWrap, info);
+    return article;
+  }
+
   function render(posts, fests, gear = []) {
     const lead = gigsFirst(posts.filter(p => !isShopPost(p)));
     const gigs = lead.filter(p => rank(p) < 2).map(card);
     const cards = [...gigs, ...mix(lead.slice(gigs.length).map(card), fests.festivals.map(f => festivalCard(f, fests.today)))];
     gear.map(rentCard).forEach((c, i) => { const at = 3 + i * 11; if (at <= cards.length) cards.splice(at, 0, c); });
-    cards.unshift(shopCard(posts.find(isShopPost)));
+    cards.unshift(signupCard(), shopCard(posts.find(isShopPost)));
     board.replaceChildren(...cards);
     note.textContent = board.children.length ? '' : 'No community posts yet.';
     // Only offer a filter for kinds the board actually has.
