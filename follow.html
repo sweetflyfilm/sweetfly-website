@@ -158,7 +158,7 @@
   #sf-embed .sf-board-filter button[data-show="festival"] { --kind: #D4AF37; }
   #sf-embed .sf-board-filter button[data-show]:not([data-show="all"])[aria-pressed="true"] { border-color: var(--kind); }
 </style>
-<link rel="stylesheet" href="/bottom-bar.css?v=20261208-newsletter">
+<link rel="stylesheet" href="/bottom-bar.css?v=20261208-newsletter2">
 <script src="/bottom-bar.js?v=20261208-newsletter" defer></script>
 </head>
 <body data-bottom-action="post">
@@ -676,12 +676,17 @@ Collaborative Creativity : We believe the act of creating together amplifies pos
     return article;
   }
 
+  // The newest Fly Paper issue (Grant 2026-12-08) is the second card, under the signup, until the next
+  // issue comes out; then it goes back into the board by date like every other post.
+  const isIssue = p => /^newsletter$/i.test(categoryLabel(p.category));
+  const newestIssue = list => list.filter(isIssue).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))[0];
   function render(posts, fests, gear = []) {
-    const lead = gigsFirst(posts.filter(p => !isShopPost(p)));
+    const issue = newestIssue(posts);
+    const lead = gigsFirst(posts.filter(p => !isShopPost(p) && p !== issue));
     const gigs = lead.filter(p => rank(p) < 2).map(card);
     const cards = [...gigs, ...mix(lead.slice(gigs.length).map(card), fests.festivals.map(f => festivalCard(f, fests.today)))];
     gear.map(rentCard).forEach((c, i) => { const at = 3 + i * 11; if (at <= cards.length) cards.splice(at, 0, c); });
-    cards.unshift(signupCard(), shopCard(posts.find(isShopPost)));
+    cards.unshift(signupCard(), ...(issue ? [card(issue)] : []), shopCard(posts.find(isShopPost)));
     board.replaceChildren(...cards);
     note.textContent = board.children.length ? '' : 'No community posts yet.';
     // Only offer a filter for kinds the board actually has.

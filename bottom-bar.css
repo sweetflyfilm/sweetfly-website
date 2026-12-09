@@ -58,6 +58,9 @@
   .sf-bottom-bar .sf-bottom-news-detail, .sf-bottom-bar .sf-bottom-rent-detail { display: none; }
   .sf-bottom-bar .sf-bottom-rent { gap: 0.35rem; padding: 0 0.5rem; font-size: 0.65rem; white-space: nowrap; }
   .sf-bottom-bar .sf-bottom-contact { padding: 0 0.5rem; font-size: 0.7rem; letter-spacing: 0; }
+  /* Newsletter (Grant 2026-12-08): same size as the Rent line on a phone, so the three read as one row. */
+  .sf-bottom-bar .sf-bottom-news { gap: 0.35rem; padding: 0 0.6rem; font-size: 0.65rem; letter-spacing: 0.02em; }
+  .sf-bottom-bar .sf-bottom-news svg { width: 14px; height: 14px; }
   .sf-bottom-bar .sf-bottom-rent { text-align: center; }
   .sf-bottom-bar .sf-bottom-rent > span:first-child { max-width: 100%; }
 }
